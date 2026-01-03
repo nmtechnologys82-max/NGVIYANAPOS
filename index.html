@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VIYANA IT POS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #ff9e00;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        /* ===== SECURITY ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            touch-action: pan-y;
+        }
+
+        /* ===== MOBILE-FIRST LAYOUT ===== */
+        .container {
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            max-height: 900px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            width: 100%;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .login-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .login-subtitle {
+            color: var(--gray);
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid var(--gray-light);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: inherit;
+            -webkit-appearance: none;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .btn {
+            padding: 16px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            touch-action: manipulation;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-primary:hover, .btn-primary:active {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(67, 97, 238, 0.4);
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 14px;
+            background: var(--gray-light);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .role-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* POS System */
+        .pos-system {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+
+        /* Subscription Alert */
+        .subscription-alert {
+            background: linear-gradient(135deg, #ffd166, #ff9e00);
+            color: #000;
+            padding: 12px 15px;
+            text-align: center;
+            font-size: 0.85rem;
+            border-bottom: 2px solid #ff9e00;
+            animation: slideIn 0.5s ease;
+            display: none;
+        }
+
+        .subscription-alert i {
+            margin-right: 8px;
+            animation: bellRing 2s infinite;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(0); }
+            10%, 30%, 50%, 70%, 90% { transform: rotate(-10deg); }
+            20%, 40%, 60%, 80% { transform: rotate(10deg); }
+        }
+
+        /* Header */
+        .pos-header {
+            background: white;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .logo h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-role {
+            background: var(--gray-light);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .clock {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray);
+            background: var(--gray-light);
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Day Status */
+        .day-status-bar {
+            padding: 10px 20px;
+            text-align: center;
+            font-weight: 600;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .day-status-open {
+            background: rgba(46, 204, 113, 0.1);
+            color: #27ae60;
+        }
+
+        .day-status-closed {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+
+        /* Close Day Button */
+        .close-day-btn {
+            margin: 15px 20px;
+            padding: 18px;
+            font-size: 1.1rem;
+            background: var(--danger);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: var(--light);
+            padding: 8px;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: 80px;
+            padding: 14px 10px;
+            background: none;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .tab-button i {
+            font-size: 1.2rem;
+        }
+
+        .tab-button.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* Sales Tab - MOBILE OPTIMIZED */
+        .sales-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .cart-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-bottom: 1px solid var(--gray-light);
+            max-height: 40vh;
+        }
+
+        .products-section {
+            flex: 1.5;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 15px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 15px;
+            margin-bottom: 10px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--gray-light);
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+
+        .cart-item-price {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--gray-light);
+            border-radius: 20px;
+            padding: 4px;
+        }
+
+        .quantity-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-item-quantity {
+            padding: 0 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .remove-item {
+            color: var(--danger);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: var(--gray);
+            padding: 40px 20px;
+        }
+
+        .empty-cart i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--gray-light);
+        }
+
+        .cart-summary {
+            padding: 15px;
+            border-top: 1px solid var(--gray-light);
+            background: var(--light);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .summary-row.total {
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-top: 1px solid var(--gray-light);
+            padding-top: 12px;
+            margin-top: 5px;
+            color: var(--primary);
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-secondary {
+            background: var(--gray-light);
+            color: var(--dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: #000;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            margin: 0 15px 15px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 16px 16px 16px 45px;
+            border: 1px solid var(--gray-light);
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        /* Product Grid - MOBILE OPTIMIZED */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 0 15px 15px;
+            overflow-y: auto;
+            flex: 1;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .product-card {
+            background: white;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 120px;
+        }
+
+        .product-card:hover, .product-card:active {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-card.out-of-stock {
+            opacity: 0.6;
+            cursor: not-allowed;
+            border-color: var(--gray-light);
+        }
+
+        .product-card h4 {
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .product-price {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+
+        .product-stock {
+            font-size: 0.8rem;
+            color: var(--gray);
+            background: var(--gray-light);
+            padding: 4px 8px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        /* Products Tab */
+        .products-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 20px 15px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .products-table-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .products-table th {
+            background: var(--light);
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 1px solid var(--gray-light);
+            font-size: 0.85rem;
+        }
+
+        .products-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .products-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+        }
+
+        /* Reports Tab */
+        .reports-header {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px 20px 15px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .report-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .report-controls input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid var(--gray-light);
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .report-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            border-top: 4px solid var(--primary);
+        }
+
+        .summary-card h3 {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .summary-card p {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .sales-table-container {
+            padding: 0 20px 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Settings Tab */
+        .settings-container {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: modalopen 0.3s;
+        }
+
+        @keyframes modalopen {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--gray-light);
+            background: var(--light);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+
+        .close {
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--gray);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal form {
+            padding: 20px;
+        }
+
+        .invoice-content {
+            max-width: 500px;
+        }
+
+        #invoice-content {
+            padding: 20px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .invoice-actions {
+            padding: 20px;
+            border-top: 1px solid var(--gray-light);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #invoice-content, #invoice-content * {
+                visibility: visible;
+            }
+            #invoice-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+            }
+            .invoice-actions {
+                display: none;
+            }
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 800px;
+            }
+            
+            .sales-container {
+                flex-direction: row;
+            }
+            
+            .cart-section {
+                max-height: none;
+                border-right: 1px solid var(--gray-light);
+                border-bottom: none;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .report-summary {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .form-actions {
+                flex-direction: row;
+            }
+        }
+
+        /* Status Indicators */
+        .status-in-stock {
+            color: #2ecc71;
+            font-weight: 600;
+        }
+
+        .status-low-stock {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .status-out-of-stock {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(67, 97, 238, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false">
+    <!-- Login Page -->
+    <div class="container login-container" id="login-page">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fas fa-store"></i>
+                </div>
+                <h1 class="login-title">VIYANA IT POS</h1>
+                <p class="login-subtitle">Mobile POS System for Small Shops & Tourist Carts</p>
+            </div>
+            
+            <div class="role-selector">
+                <button type="button" class="role-btn active" data-role="cashier">
+                    <i class="fas fa-cash-register"></i> Cashier
+                </button>
+                <button type="button" class="role-btn" data-role="admin">
+                    <i class="fas fa-user-shield"></i> Admin
+                </button>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- POS System -->
+    <div class="container pos-system" id="pos-system">
+        <!-- Subscription Alert -->
+        <div class="subscription-alert" id="subscription-alert">
+            <i class="fas fa-bell"></i>
+            <span id="alert-text"></span>
+        </div>
+        
+        <!-- Header -->
+        <div class="pos-header">
+            <div class="logo">
+                <i class="fas fa-store"></i>
+                <h1 id="shop-name">VIYANA IT POS</h1>
+            </div>
+            <div class="user-info">
+                <div class="user-role" id="user-role-display">Cashier</div>
+                <div id="clock" class="clock">
+                    <i class="far fa-clock"></i>
+                    <span>00:00:00</span>
+                </div>
+                <button class="logout-btn" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Day Status -->
+        <div class="day-status-bar" id="day-status-bar">
+            <div>
+                <i class="fas fa-calendar-day"></i>
+                <span id="day-status-text">Day is OPEN - Accepting Sales</span>
+            </div>
+            <div id="day-total">
+                <i class="fas fa-coins"></i>
+                <span>Today: Rs. 0.00</span>
+            </div>
+        </div>
+
+        <!-- Close Day Button -->
+        <button id="close-day-btn" class="btn btn-danger close-day-btn">
+            <i class="fas fa-lock"></i> CLOSE DAY / FREEZE & GENERATE REPORT
+        </button>
+
+        <!-- Tabs -->
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="sales">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Sales</span>
+            </button>
+            <button class="tab-button" data-tab="products" id="products-tab">
+                <i class="fas fa-boxes"></i>
+                <span>Products</span>
+            </button>
+            <button class="tab-button" data-tab="reports" id="reports-tab">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </button>
+            <button class="tab-button" data-tab="settings" id="settings-tab">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <!-- Content Area -->
+        <main class="content">
+            <!-- Sales Tab -->
+            <div id="sales" class="tab-content active">
+                <div class="sales-container">
+                    <div class="cart-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-receipt"></i> Current Sale
+                        </h2>
+                        <div class="cart-items" id="cart-items">
+                            <div class="empty-cart">
+                                <i class="fas fa-shopping-cart"></i>
+                                <p>No items in cart</p>
+                            </div>
+                        </div>
+                        <div class="cart-summary">
+                            <div class="summary-row">
+                                <span>Subtotal:</span>
+                                <span id="subtotal">Rs. 0.00</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Tax (<span id="tax-rate-display">10</span>%):</span>
+                                <span id="tax-amount">Rs. 0.00</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Total:</span>
+                                <span id="total-amount">Rs. 0.00</span>
+                            </div>
+                            <div class="cart-actions">
+                                <button id="clear-cart" class="btn btn-secondary">
+                                    <i class="fas fa-trash"></i> Clear Cart
+                                </button>
+                                <button id="complete-sale" class="btn btn-primary">
+                                    <i class="fas fa-check"></i> Complete Sale
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="products-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-box-open"></i> Products
+                        </h2>
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="product-search" placeholder="Search products...">
+                        </div>
+                        <div class="product-grid" id="product-grid">
+                            <!-- Products loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="products" class="tab-content">
+                <div class="products-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-boxes"></i> Product Management
+                    </h2>
+                    <button id="add-product-btn" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add Product
+                    </button>
+                </div>
+                <div class="products-table-container">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Price (LKR)</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body">
+                            <!-- Products loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports" class="tab-content">
+                <div class="reports-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-chart-bar"></i> Sales Reports
+                    </h2>
+                    <div class="report-controls">
+                        <input type="date" id="report-date" value="">
+                        <button id="generate-report" class="btn btn-primary">
+                            <i class="fas fa-sync"></i> Generate
+                        </button>
+                        <button id="export-csv" class="btn btn-success">
+                            <i class="fas fa-file-export"></i> Export
+                        </button>
+                    </div>
+                </div>
+                <div class="report-summary">
+                    <div class="summary-card">
+                        <h3>Total Sales</h3>
+                        <p id="total-sales">Rs. 0.00</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Transactions</h3>
+                        <p id="total-transactions">0</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Average Sale</h3>
+                        <p id="average-sale">Rs. 0.00</p>
+                    </div>
+                </div>
+                <div class="sales-table-container">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>Sale ID</th>
+                                <th>Date & Time</th>
+                                <th>Items</th>
+                                <th>Total (LKR)</th>
+                                <th>Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-table-body">
+                            <!-- Sales loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <div class="settings-container">
+                    <h2 class="section-title">
+                        <i class="fas fa-cog"></i> Settings
+                    </h2>
+                    <form id="settings-form">
+                        <div class="form-group">
+                            <label for="shop-name-input">Shop Name</label>
+                            <input type="text" id="shop-name-input" value="VIYANA IT POS" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tax-rate">Tax Rate (%)</label>
+                            <input type="number" id="tax-rate" min="0" max="100" step="0.1" value="10" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="whatsapp-number">WhatsApp Number (for reports)</label>
+                            <input type="tel" id="whatsapp-number" placeholder="+94XXXXXXXXX" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-info">Contact Information</label>
+                            <textarea id="contact-info" rows="3" placeholder="Shop address, phone, etc."></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Settings
+                            </button>
+                            <button type="button" id="reset-data" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Reset Data
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Add Product</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="product-form">
+                <input type="hidden" id="product-id">
+                <div class="form-group">
+                    <label for="product-name">Product Name</label>
+                    <input type="text" id="product-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-price">Price (LKR)</label>
+                    <input type="number" id="product-price" min="0" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-stock">Stock Quantity</label>
+                    <input type="number" id="product-stock" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-barcode">Barcode (Optional)</label>
+                    <input type="text" id="product-barcode">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Product
+                    </button>
+                    <button type="button" class="btn btn-secondary close-modal">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Invoice Modal -->
+    <div id="invoice-modal" class="modal">
+        <div class="modal-content invoice-content">
+            <div class="modal-header">
+                <h3>Invoice</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div id="invoice-content">
+                <!-- Invoice generated dynamically -->
+            </div>
+            <div class="invoice-actions">
+                <button id="print-invoice" class="btn btn-primary">
+                    <i class="fas fa-print"></i> Print Invoice
+                </button>
+                <button id="send-invoice" class="btn btn-success">
+                    <i class="fab fa-whatsapp"></i> Send via WhatsApp
+                </button>
+                <button class="btn btn-secondary close-modal">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="report-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Daily Report Generated</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div style="padding: 20px;">
+                <p style="margin-bottom: 15px;">
+                    <i class="fas fa-check-circle" style="color: #2ecc71; margin-right: 10px;"></i>
+                    Daily sales have been frozen and report generated.
+                </p>
+                <p style="margin-bottom: 20px;">
+                    <strong>Report Password:</strong> ViyanaPOS2024
+                </p>
+                <div class="form-actions">
+                    <button id="download-report" class="btn btn-primary">
+                        <i class="fas fa-download"></i> Download Report
+                    </button>
+                    <button id="whatsapp-report" class="btn btn-success">
+                        <i class="fab fa-whatsapp"></i> Send via WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== SECURITY PROTECTION ====================
+        document.addEventListener('keydown', function(e) {
+            // Block F12
+            if (e.key === 'F12' || e.keyCode === 123) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Block Ctrl+Shift+I (DevTools)
+            if (e.ctrlKey && e.shiftKey && e.key === 'I') {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Block Ctrl+Shift+J (Console)
+            if (e.ctrlKey && e.shiftKey && e.key === 'J') {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Block Ctrl+U (View Source)
+            if (e.ctrlKey && e.key === 'u') {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Block Ctrl+S (Save Page)
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // ==================== MAIN POS SYSTEM ====================
+        class ViyanaPOS {
+            constructor() {
+                this.data = {
+                    products: [],
+                    sales: [],
+                    settings: {
+                        shopName: "VIYANA IT POS",
+                        taxRate: 10,
+                        whatsappNumber: "",
+                        contactInfo: "",
+                        reportPassword: "ViyanaPOS2024"
+                    }
+                };
+                
+                this.cart = [];
+                this.currentSaleId = 1;
+                this.currentUser = null;
+                this.isDayClosed = false;
+                this.closedDate = null;
+                
+                this.init();
+            }
+            
+            init() {
+                this.setupEventListeners();
+                this.updateClock();
+                setInterval(() => this.updateClock(), 1000);
+                
+                // Load data
+                this.loadData();
+                
+                // Show login page by default
+                this.showLoginPage();
+                
+                // Check subscription alert
+                this.checkSubscriptionAlert();
+                
+                // Check day status
+                this.updateDayStatus();
+            }
+            
+            setupEventListeners() {
+                // Login form
+                document.getElementById('login-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleLogin();
+                });
+                
+                // Role selector
+                document.querySelectorAll('.role-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        document.querySelectorAll('.role-btn').forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        e.target.classList.add('active');
+                    });
+                });
+                
+                // Logout button
+                document.getElementById('logout-btn').addEventListener('click', () => {
+                    this.handleLogout();
+                });
+                
+                // Tab navigation
+                document.querySelectorAll('.tab-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const tab = e.target.closest('.tab-button').getAttribute('data-tab');
+                        this.switchTab(tab);
+                    });
+                });
+                
+                // Close Day button
+                document.getElementById('close-day-btn').addEventListener('click', () => {
+                    this.closeDayAndGenerateReport();
+                });
+                
+                // Sales
+                document.getElementById('product-search').addEventListener('input', (e) => {
+                    this.filterProducts(e.target.value);
+                });
+                
+                document.getElementById('clear-cart').addEventListener('click', () => {
+                    this.clearCart();
+                });
+                
+                document.getElementById('complete-sale').addEventListener('click', () => {
+                    this.completeSale();
+                });
+                
+                // Products
+                document.getElementById('add-product-btn').addEventListener('click', () => {
+                    this.openProductModal();
+                });
+                
+                document.getElementById('product-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveProduct();
+                });
+                
+                // Reports
+                document.getElementById('generate-report').addEventListener('click', () => {
+                    this.generateReport();
+                });
+                
+                document.getElementById('export-csv').addEventListener('click', () => {
+                    this.exportToCSV();
+                });
+                
+                // Settings
+                document.getElementById('settings-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveSettings();
+                });
+                
+                document.getElementById('reset-data').addEventListener('click', () => {
+                    if (confirm('Are you sure you want to reset all data? This action cannot be undone.')) {
+                        this.resetData();
+                    }
+                });
+                
+                // Modals
+                document.querySelectorAll('.close, .close-modal').forEach(button => {
+                    button.addEventListener('click', () => {
+                        this.closeModals();
+                    });
+                });
+                
+                document.getElementById('print-invoice').addEventListener('click', () => {
+                    window.print();
+                });
+                
+                document.getElementById('send-invoice').addEventListener('click', () => {
+                    this.sendInvoiceViaWhatsApp();
+                });
+                
+                document.getElementById('download-report').addEventListener('click', () => {
+                    this.downloadDailyReport();
+                });
+                
+                document.getElementById('whatsapp-report').addEventListener('click', () => {
+                    this.sendReportViaWhatsApp();
+                });
+                
+                // Close modal when clicking outside
+                window.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('modal')) {
+                        this.closeModals();
+                    }
+                });
+            }
+            
+            handleLogin() {
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value.trim();
+                const role = document.querySelector('.role-btn.active').getAttribute('data-role');
+                
+                // Clear password field for security
+                document.getElementById('password').value = '';
+                
+                // Simple authentication
+                let authenticated = false;
+                
+                if (role === 'cashier') {
+                    if (username === 'cashier' && password === 'cashier123') {
+                        authenticated = true;
+                    }
+                } else if (role === 'admin') {
+                    if (username === 'admin' && password === 'admin123') {
+                        authenticated = true;
+                    }
+                }
+                
+                if (authenticated) {
+                    this.currentUser = { username, role };
+                    this.showPOSSystem();
+                    
+                    // Initialize system
+                    this.loadData();
+                    this.renderProducts();
+                    this.renderProductsTable();
+                    this.renderSalesTable();
+                    this.updateReportSummary();
+                    this.updateUIForUserRole();
+                    this.updateDayStatus();
+                    this.updateTodayTotal();
+                } else {
+                    alert('Invalid credentials. Please try again.');
+                }
+            }
+            
+            handleLogout() {
+                this.currentUser = null;
+                this.showLoginPage();
+                document.getElementById('login-form').reset();
+                
+                // Reset role selector to cashier
+                document.querySelectorAll('.role-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.getAttribute('data-role') === 'cashier') {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+            
+            showLoginPage() {
+                document.getElementById('login-page').style.display = 'flex';
+                document.getElementById('pos-system').style.display = 'none';
+            }
+            
+            showPOSSystem() {
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('pos-system').style.display = 'flex';
+                document.getElementById('user-role-display').textContent = 
+                    this.currentUser.role.charAt(0).toUpperCase() + this.currentUser.role.slice(1);
+            }
+            
+            updateUIForUserRole() {
+                const isAdmin = this.currentUser.role === 'admin';
+                
+                // Show/hide tabs based on role
+                document.getElementById('products-tab').style.display = isAdmin ? 'flex' : 'none';
+                document.getElementById('reports-tab').style.display = isAdmin ? 'flex' : 'none';
+                document.getElementById('settings-tab').style.display = isAdmin ? 'flex' : 'none';
+                
+                // If cashier and on a restricted tab, switch to sales
+                if (!isAdmin && !document.getElementById('sales').classList.contains('active')) {
+                    this.switchTab('sales');
+                }
+            }
+            
+            loadData() {
+                // Load settings
+                const savedSettings = localStorage.getItem('posSettings');
+                if (savedSettings) {
+                    this.data.settings = JSON.parse(savedSettings);
+                }
+                
+                // Load products
+                const savedProducts = localStorage.getItem('posProducts');
+                if (savedProducts) {
+                    this.data.products = JSON.parse(savedProducts);
+                } else {
+                    // Default products
+                    this.data.products = [
+                        { id: 1, name: "Mouse", price: 1500, stock: 20, barcode: "M001" },
+                        { id: 2, name: "Keyboard", price: 2500, stock: 15, barcode: "K001" },
+                        { id: 3, name: "Monitor", price: 35000, stock: 8, barcode: "MON001" },
+                        { id: 4, name: "USB Cable", price: 500, stock: 50, barcode: "USB001" },
+                        { id: 5, name: "Headphones", price: 3500, stock: 12, barcode: "HP001" }
+                    ];
+                    this.saveProducts();
+                }
+                
+                // Load sales
+                const savedSales = localStorage.getItem('posSales');
+                if (savedSales) {
+                    this.data.sales = JSON.parse(savedSales);
+                }
+                
+                // Load current sale ID
+                const savedSaleId = localStorage.getItem('currentSaleId');
+                if (savedSaleId) {
+                    this.currentSaleId = parseInt(savedSaleId) || 1;
+                }
+                
+                // Load closed days
+                const savedClosedDays = localStorage.getItem('closedDays');
+                if (savedClosedDays) {
+                    const closedDays = JSON.parse(savedClosedDays);
+                    const today = new Date().toISOString().split('T')[0];
+                    this.isDayClosed = closedDays.some(day => day.date === today);
+                    this.closedDate = this.isDayClosed ? today : null;
+                }
+                
+                // Update UI with settings
+                document.getElementById('shop-name').textContent = this.data.settings.shopName;
+                document.getElementById('shop-name-input').value = this.data.settings.shopName;
+                document.getElementById('tax-rate').value = this.data.settings.taxRate;
+                document.getElementById('whatsapp-number').value = this.data.settings.whatsappNumber;
+                document.getElementById('contact-info').value = this.data.settings.contactInfo;
+                document.getElementById('tax-rate-display').textContent = this.data.settings.taxRate;
+                
+                // Set today's date in reports
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('report-date').value = today;
+            }
+            
+            saveSettings() {
+                this.data.settings.shopName = document.getElementById('shop-name-input').value.trim();
+                this.data.settings.taxRate = parseFloat(document.getElementById('tax-rate').value);
+                this.data.settings.whatsappNumber = document.getElementById('whatsapp-number').value.trim();
+                this.data.settings.contactInfo = document.getElementById('contact-info').value.trim();
+                
+                localStorage.setItem('posSettings', JSON.stringify(this.data.settings));
+                
+                // Update UI
+                document.getElementById('shop-name').textContent = this.data.settings.shopName;
+                document.getElementById('tax-rate-display').textContent = this.data.settings.taxRate;
+                
+                alert('Settings saved successfully!');
+            }
+            
+            saveProducts() {
+                localStorage.setItem('posProducts', JSON.stringify(this.data.products));
+            }
+            
+            saveSales() {
+                localStorage.setItem('posSales', JSON.stringify(this.data.sales));
+                localStorage.setItem('currentSaleId', this.currentSaleId.toString());
+            }
+            
+            switchTab(tabName) {
+                // Check if user has permission to access this tab
+                if ((tabName === 'products' || tabName === 'reports' || tabName === 'settings') && 
+                    this.currentUser.role !== 'admin') {
+                    alert('You do not have permission to access this section.');
+                    return;
+                }
+                
+                // Update tab buttons
+                document.querySelectorAll('.tab-button').forEach(button => {
+                    button.classList.remove('active');
+                });
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+                
+                // Update tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabName).classList.add('active');
+                
+                // Refresh data if needed
+                if (tabName === 'products') {
+                    this.renderProductsTable();
+                } else if (tabName === 'reports') {
+                    this.renderSalesTable();
+                    this.updateReportSummary();
+                }
+            }
+            
+            updateClock() {
+                const now = new Date();
+                document.querySelector('#clock span').textContent = now.toLocaleTimeString();
+            }
+            
+            // ==================== DAY CLOSE SYSTEM ====================
+            async closeDayAndGenerateReport() {
+                const today = new Date().toISOString().split('T')[0];
+                
+                // Check if day is already closed
+                if (this.isDayClosed) {
+                    alert('Today is already closed!');
+                    return;
+                }
+                
+                // Confirm with user
+                if (!confirm("Close today's sales? This will:\n1. Freeze all sales for today\n2. Generate Excel report\n3. Send report via WhatsApp\n\nYou cannot edit today's sales after this!")) {
+                    return;
+                }
+                
+                // Get today's sales data
+                const salesData = this.getTodaysSales();
+                
+                if (salesData.totalTransactions === 0) {
+                    if (!confirm("No sales recorded for today. Still close the day?")) {
+                        return;
+                    }
+                }
+                
+                // Lock sales (mark as frozen)
+                this.freezeDailySales(salesData);
+                
+                // Generate Excel report
+                const excelBlob = await this.generateExcelReport(salesData);
+                
+                // Show report modal
+                document.getElementById('report-modal').style.display = 'flex';
+                
+                // Store report for download
+                window.lastReport = {
+                    blob: excelBlob,
+                    date: today,
+                    data: salesData
+                };
+                
+                // Update UI
+                this.isDayClosed = true;
+                this.closedDate = today;
+                this.updateDayStatus();
+            }
+            
+            getTodaysSales() {
+                const today = new Date().toISOString().split('T')[0];
+                const todaysSales = this.data.sales.filter(s => s.date === today);
+                
+                // Calculate payment methods
+                let cashTotal = 0;
+                let qrTotal = 0;
+                let cashCount = 0;
+                let qrCount = 0;
+                
+                todaysSales.forEach(sale => {
+                    if (sale.paymentMethod === 'cash') {
+                        cashTotal += sale.total;
+                        cashCount++;
+                    } else if (sale.paymentMethod === 'qr') {
+                        qrTotal += sale.total;
+                        qrCount++;
+                    } else {
+                        // Default to cash if not specified
+                        cashTotal += sale.total;
+                        cashCount++;
+                    }
+                });
+                
+                // Get items sold today
+                const itemsSold = {};
+                todaysSales.forEach(sale => {
+                    sale.items.forEach(item => {
+                        if (!itemsSold[item.id]) {
+                            itemsSold[item.id] = {
+                                id: item.id,
+                                name: item.name,
+                                price: item.price,
+                                quantity: 0,
+                                revenue: 0
+                            };
+                        }
+                        itemsSold[item.id].quantity += item.quantity;
+                        itemsSold[item.id].revenue += item.price * item.quantity;
+                    });
+                });
+                
+                const itemsSoldArray = Object.values(itemsSold).sort((a, b) => b.revenue - a.revenue);
+                
+                return {
+                    date: today,
+                    totalSales: todaysSales.reduce((sum, sale) => sum + sale.total, 0),
+                    totalTransactions: todaysSales.length,
+                    cashSales: cashTotal,
+                    qrSales: qrTotal,
+                    cashTransactions: cashCount,
+                    qrTransactions: qrCount,
+                    itemsSold: itemsSoldArray,
+                    salesDetails: todaysSales,
+                    generatedAt: new Date().toISOString()
+                };
+            }
+            
+            freezeDailySales(salesData) {
+                // Mark today's sales as frozen
+                const today = new Date().toISOString().split('T')[0];
+                this.data.sales = this.data.sales.map(sale => {
+                    if (sale.date === today) {
+                        return { ...sale, frozen: true };
+                    }
+                    return sale;
+                });
+                this.saveSales();
+                
+                // Store closed day record
+                const closedDays = JSON.parse(localStorage.getItem('closedDays') || '[]');
+                closedDays.push({
+                    date: today,
+                    closedAt: new Date().toISOString(),
+                    totalSales: salesData.totalSales,
+                    totalTransactions: salesData.totalTransactions,
+                    reportGenerated: true
+                });
+                localStorage.setItem('closedDays', JSON.stringify(closedDays));
+            }
+            
+            async generateExcelReport(salesData) {
+                // Create workbook
+                const wb = XLSX.utils.book_new();
+                
+                // Summary sheet
+                const summaryData = [
+                    ["VIYANA IT POS - DAILY SALES REPORT"],
+                    ["", ""],
+                    ["Shop:", this.data.settings.shopName],
+                    ["Date:", salesData.date],
+                    ["Time Generated:", new Date().toLocaleTimeString()],
+                    ["Report Password:", this.data.settings.reportPassword],
+                    ["", ""],
+                    ["=== DAILY SUMMARY ==="],
+                    ["Total Sales:", `Rs. ${salesData.totalSales.toFixed(2)}`],
+                    ["Total Transactions:", salesData.totalTransactions],
+                    ["Cash Payments:", `Rs. ${salesData.cashSales.toFixed(2)} (${salesData.cashTransactions} transactions)`],
+                    ["QR Payments:", `Rs. ${salesData.qrSales.toFixed(2)} (${salesData.qrTransactions} transactions)`],
+                    ["", ""],
+                    ["=== TOP SELLING ITEMS ==="],
+                    ["Item", "Quantity", "Revenue (LKR)"]
+                ];
+                
+                // Add top items
+                salesData.itemsSold.slice(0, 15).forEach(item => {
+                    summaryData.push([item.name, item.quantity, item.revenue.toFixed(2)]);
+                });
+                
+                summaryData.push(["", "", ""]);
+                summaryData.push(["=== REPORT INFO ==="]);
+                summaryData.push(["This report is READ-ONLY"]);
+                summaryData.push(["Do not modify - Official record"]);
+                summaryData.push(["Generated by VIYANA IT POS v2.0"]);
+                
+                const summarySheet = XLSX.utils.aoa_to_sheet(summaryData);
+                XLSX.utils.book_append_sheet(wb, summarySheet, "Summary");
+                
+                // Detailed sales sheet
+                const detailData = [
+                    ["Sale ID", "Time", "Items", "Payment Method", "Subtotal", "Tax", "Total (LKR)"]
+                ];
+                
+                salesData.salesDetails.forEach(sale => {
+                    const items = sale.items.map(i => `${i.name} (${i.quantity})`).join(', ');
+                    detailData.push([
+                        sale.id,
+                        sale.time,
+                        items,
+                        sale.paymentMethod || 'cash',
+                        sale.subtotal.toFixed(2),
+                        sale.tax.toFixed(2),
+                        sale.total.toFixed(2)
+                    ]);
+                });
+                
+                const detailSheet = XLSX.utils.aoa_to_sheet(detailData);
+                XLSX.utils.book_append_sheet(wb, detailSheet, "Sales Details");
+                
+                // Generate Excel blob
+                const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                const blob = new Blob([excelBuffer], { 
+                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+                });
+                
+                return blob;
+            }
+            
+            downloadDailyReport() {
+                if (!window.lastReport) return;
+                
+                const url = URL.createObjectURL(window.lastReport.blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `VIYANA_POS_${window.lastReport.date}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                alert('Report downloaded! Password: ' + this.data.settings.reportPassword);
+            }
+            
+            sendReportViaWhatsApp() {
+                if (!window.lastReport || !this.data.settings.whatsappNumber) {
+                    alert('Please configure WhatsApp number in Settings first.');
+                    return;
+                }
+                
+                const phone = this.data.settings.whatsappNumber.replace('+', '').replace(/\s/g, '');
+                const message = encodeURIComponent(
+                    `📊 *VIYANA IT POS Daily Report*\n` +
+                    `Date: ${window.lastReport.date}\n` +
+                    `Total Sales: Rs. ${window.lastReport.data.totalSales.toFixed(2)}\n` +
+                    `Transactions: ${window.lastReport.data.totalTransactions}\n` +
+                    `\nReport Password: ${this.data.settings.reportPassword}\n` +
+                    `This report is READ-ONLY.\n` +
+                    `Generated: ${new Date().toLocaleTimeString()}`
+                );
+                
+                const whatsappUrl = `https://wa.me/${phone}?text=${message}`;
+                window.open(whatsappUrl, '_blank');
+                
+                alert('WhatsApp opened! Please attach the downloaded report file.');
+            }
+            
+            updateDayStatus() {
+                const today = new Date().toISOString().split('T')[0];
+                const dayStatusBar = document.getElementById('day-status-bar');
+                const dayStatusText = document.getElementById('day-status-text');
+                const closeDayBtn = document.getElementById('close-day-btn');
+                
+                if (this.isDayClosed && this.closedDate === today) {
+                    dayStatusBar.className = 'day-status-bar day-status-closed';
+                    dayStatusText.innerHTML = '<i class="fas fa-lock"></i> Day CLOSED - Sales Frozen';
+                    closeDayBtn.disabled = true;
+                    closeDayBtn.innerHTML = '<i class="fas fa-lock"></i> DAY CLOSED';
+                } else {
+                    dayStatusBar.className = 'day-status-bar day-status-open';
+                    dayStatusText.innerHTML = '<i class="fas fa-unlock"></i> Day OPEN - Accepting Sales';
+                    closeDayBtn.disabled = false;
+                    closeDayBtn.innerHTML = '<i class="fas fa-lock"></i> CLOSE DAY / FREEZE & GENERATE REPORT';
+                }
+            }
+            
+            updateTodayTotal() {
+                const today = new Date().toISOString().split('T')[0];
+                const todaysSales = this.data.sales.filter(s => s.date === today);
+                const total = todaysSales.reduce((sum, sale) => sum + sale.total, 0);
+                
+                document.getElementById('day-total').innerHTML = `
+                    <i class="fas fa-coins"></i>
+                    <span>Today: Rs. ${total.toFixed(2)}</span>
+                `;
+            }
+            
+            // ==================== SUBSCRIPTION ALERTS ====================
+            checkSubscriptionAlert() {
+                const today = new Date();
+                const currentDay = today.getDate();
+                const currentMonth = today.getMonth() + 1;
+                const currentYear = today.getFullYear();
+                
+                // Check if between 2nd and 7th of the month
+                if (currentDay >= 2 && currentDay <= 7) {
+                    this.showSubscriptionAlert();
+                } else {
+                    this.hideSubscriptionAlert();
+                }
+            }
+            
+            showSubscriptionAlert() {
+                const alertEl = document.getElementById('subscription-alert');
+                const alertText = document.getElementById('alert-text');
+                
+                alertText.textContent = 'Check if VIYANA IT POS subscription paid. Thank you if paid 💚. If not, please pay ASAP to continue service.';
+                alertEl.style.display = 'block';
+            }
+            
+            hideSubscriptionAlert() {
+                document.getElementById('subscription-alert').style.display = 'none';
+            }
+            
+            // ==================== PRODUCT MANAGEMENT ====================
+            openProductModal(product = null) {
+                const modal = document.getElementById('product-modal');
+                const title = document.getElementById('product-modal-title');
+                const form = document.getElementById('product-form');
+                
+                if (product) {
+                    title.textContent = 'Edit Product';
+                    document.getElementById('product-id').value = product.id;
+                    document.getElementById('product-name').value = product.name;
+                    document.getElementById('product-price').value = product.price;
+                    document.getElementById('product-stock').value = product.stock;
+                    document.getElementById('product-barcode').value = product.barcode || '';
+                } else {
+                    title.textContent = 'Add Product';
+                    form.reset();
+                    document.getElementById('product-id').value = '';
+                }
+                
+                modal.style.display = 'flex';
+            }
+            
+            saveProduct() {
+                const id = document.getElementById('product-id').value;
+                const name = document.getElementById('product-name').value.trim();
+                const price = parseFloat(document.getElementById('product-price').value);
+                const stock = parseInt(document.getElementById('product-stock').value);
+                const barcode = document.getElementById('product-barcode').value.trim();
+                
+                // Validation
+                if (!name) {
+                    alert('Product name is required');
+                    return;
+                }
+                if (isNaN(price) || price < 0) {
+                    alert('Please enter a valid price');
+                    return;
+                }
+                if (isNaN(stock) || stock < 0) {
+                    alert('Please enter a valid stock quantity');
+                    return;
+                }
+                
+                if (id) {
+                    // Update existing product
+                    const index = this.data.products.findIndex(p => p.id == id);
+                    if (index !== -1) {
+                        this.data.products[index] = {
+                            id: parseInt(id),
+                            name,
+                            price,
+                            stock,
+                            barcode
+                        };
+                    }
+                } else {
+                    // Add new product
+                    const newId = this.data.products.length > 0 
+                        ? Math.max(...this.data.products.map(p => p.id)) + 1 
+                        : 1;
+                        
+                    this.data.products.push({
+                        id: newId,
+                        name,
+                        price,
+                        stock,
+                        barcode
+                    });
+                }
+                
+                this.saveProducts();
+                this.renderProducts();
+                this.renderProductsTable();
+                this.closeModals();
+                
+                alert('Product saved successfully!');
+            }
+            
+            editProduct(id) {
+                const product = this.data.products.find(p => p.id == id);
+                if (product) {
+                    this.openProductModal(product);
+                }
+            }
+            
+            deleteProduct(id) {
+                if (confirm('Are you sure you want to delete this product?')) {
+                    this.data.products = this.data.products.filter(p => p.id != id);
+                    this.saveProducts();
+                    this.renderProducts();
+                    this.renderProductsTable();
+                    
+                    alert('Product deleted successfully!');
+                }
+            }
+            
+            getStockStatus(stock) {
+                if (stock === 0) return '<span class="status-out-of-stock">Out of Stock</span>';
+                if (stock < 5) return '<span class="status-low-stock">Low Stock</span>';
+                return '<span class="status-in-stock">In Stock</span>';
+            }
+            
+            renderProductsTable() {
+                const tbody = document.getElementById('products-table-body');
+                tbody.innerHTML = '';
+                
+                if (this.data.products.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px;">No products found. Add some products to get started.</td></tr>';
+                    return;
+                }
+                
+                this.data.products.forEach(product => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${product.id}</td>
+                        <td>${product.name}</td>
+                        <td>Rs. ${product.price.toFixed(2)}</td>
+                        <td>${product.stock}</td>
+                        <td>${this.getStockStatus(product.stock)}</td>
+                        <td class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="pos.editProduct(${product.id})">
+                                <i class="fas fa-edit"></i>
+                                Edit
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="pos.deleteProduct(${product.id})">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            
+            // ==================== SALES MANAGEMENT ====================
+            renderProducts(filter = '') {
+                const container = document.getElementById('product-grid');
+                container.innerHTML = '';
+                
+                const filteredProducts = this.data.products.filter(product => 
+                    product.name.toLowerCase().includes(filter.toLowerCase()) ||
+                    (product.barcode && product.barcode.includes(filter))
+                );
+                
+                if (filteredProducts.length === 0) {
+                    container.innerHTML = '<div class="empty-cart"><i class="fas fa-search"></i><p>No products found</p></div>';
+                    return;
+                }
+                
+                filteredProducts.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = `product-card ${product.stock === 0 ? 'out-of-stock' : ''}`;
+                    card.innerHTML = `
+                        <div>
+                            <h4>${product.name}</h4>
+                            <div class="product-price">Rs. ${product.price.toFixed(2)}</div>
+                        </div>
+                        <div class="product-stock">${product.stock} in stock</div>
+                    `;
+                    
+                    if (product.stock > 0) {
+                        card.addEventListener('click', () => {
+                            this.addToCart(product);
+                        });
+                    }
+                    
+                    container.appendChild(card);
+                });
+            }
+            
+            filterProducts(searchTerm) {
+                this.renderProducts(searchTerm);
+            }
+            
+            addToCart(product) {
+                // Check if day is closed
+                if (this.isDayClosed) {
+                    alert('Cannot add items - Day is closed!');
+                    return;
+                }
+                
+                const existingItem = this.cart.find(item => item.id === product.id);
+                
+                if (existingItem) {
+                    if (existingItem.quantity < product.stock) {
+                        existingItem.quantity++;
+                    } else {
+                        alert('Not enough stock available');
+                        return;
+                    }
+                } else {
+                    this.cart.push({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        quantity: 1
+                    });
+                }
+                
+                this.renderCart();
+            }
+            
+            removeFromCart(productId) {
+                this.cart = this.cart.filter(item => item.id !== productId);
+                this.renderCart();
+            }
+            
+            updateCartQuantity(productId, change) {
+                const item = this.cart.find(item => item.id === productId);
+                if (item) {
+                    const product = this.data.products.find(p => p.id === productId);
+                    
+                    if (change > 0 && item.quantity >= product.stock) {
+                        alert('Not enough stock available');
+                        return;
+                    }
+                    
+                    item.quantity += change;
+                    
+                    if (item.quantity <= 0) {
+                        this.removeFromCart(productId);
+                    } else {
+                        this.renderCart();
+                    }
+                }
+            }
+            
+            renderCart() {
+                const container = document.getElementById('cart-items');
+                const subtotalEl = document.getElementById('subtotal');
+                const taxAmountEl = document.getElementById('tax-amount');
+                const totalAmountEl = document.getElementById('total-amount');
+                
+                if (this.cart.length === 0) {
+                    container.innerHTML = '<div class="empty-cart"><i class="fas fa-shopping-cart"></i><p>No items in cart</p></div>';
+                    subtotalEl.textContent = 'Rs. 0.00';
+                    taxAmountEl.textContent = 'Rs. 0.00';
+                    totalAmountEl.textContent = 'Rs. 0.00';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                
+                let subtotal = 0;
+                
+                this.cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    subtotal += itemTotal;
+                    
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'cart-item';
+                    cartItem.innerHTML = `
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">Rs. ${item.price.toFixed(2)} each</div>
+                        </div>
+                        <div class="cart-item-controls">
+                            <div class="quantity-controls">
+                                <button class="quantity-btn" onclick="pos.updateCartQuantity(${item.id}, -1)">-</button>
+                                <span class="cart-item-quantity">${item.quantity}</span>
+                                <button class="quantity-btn" onclick="pos.updateCartQuantity(${item.id}, 1)">+</button>
+                            </div>
+                            <button class="remove-item" onclick="pos.removeFromCart(${item.id})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(cartItem);
+                });
+                
+                const taxRate = this.data.settings.taxRate / 100;
+                const taxAmount = subtotal * taxRate;
+                const total = subtotal + taxAmount;
+                
+                subtotalEl.textContent = `Rs. ${subtotal.toFixed(2)}`;
+                taxAmountEl.textContent = `Rs. ${taxAmount.toFixed(2)}`;
+                totalAmountEl.textContent = `Rs. ${total.toFixed(2)}`;
+            }
+            
+            clearCart() {
+                if (this.cart.length === 0) return;
+                
+                if (confirm('Clear all items from cart?')) {
+                    this.cart = [];
+                    this.renderCart();
+                }
+            }
+            
+            completeSale() {
+                if (this.cart.length === 0) {
+                    alert('Cart is empty');
+                    return;
+                }
+                
+                // Check if day is closed
+                if (this.isDayClosed) {
+                    alert('Cannot process sale - Day is closed!');
+                    return;
+                }
+                
+                // Check stock availability
+                for (const item of this.cart) {
+                    const product = this.data.products.find(p => p.id === item.id);
+                    if (product.stock < item.quantity) {
+                        alert(`Not enough stock for ${product.name}. Available: ${product.stock}`);
+                        return;
+                    }
+                }
+                
+                // Ask for payment method
+                const paymentMethod = prompt('Select payment method:\n1. Cash\n2. QR\n\nEnter 1 or 2:', '1');
+                if (!paymentMethod) return;
+                
+                const method = paymentMethod === '2' ? 'qr' : 'cash';
+                
+                // Calculate totals
+                const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                const taxAmount = subtotal * (this.data.settings.taxRate / 100);
+                const total = subtotal + taxAmount;
+                
+                // Update product stock
+                this.cart.forEach(item => {
+                    const product = this.data.products.find(p => p.id === item.id);
+                    product.stock -= item.quantity;
+                });
+                this.saveProducts();
+                
+                // Create sale record
+                const sale = {
+                    id: this.currentSaleId++,
+                    date: new Date().toISOString().split('T')[0],
+                    time: new Date().toLocaleTimeString(),
+                    items: [...this.cart],
+                    subtotal,
+                    tax: taxAmount,
+                    total,
+                    paymentMethod: method,
+                    frozen: false
+                };
+                
+                this.data.sales.push(sale);
+                this.saveSales();
+                
+                // Show invoice
+                this.showInvoice(sale);
+                
+                // Clear cart
+                this.cart = [];
+                this.renderCart();
+                
+                // Update today's total
+                this.updateTodayTotal();
+                
+                // Refresh products display
+                this.renderProducts();
+            }
+            
+            showInvoice(sale) {
+                const modal = document.getElementById('invoice-modal');
+                const content = document.getElementById('invoice-content');
+                
+                content.innerHTML = `
+                    <div style="padding: 20px;">
+                        <div style="text-align: center; margin-bottom: 25px;">
+                            <h2 style="color: var(--primary); margin-bottom: 10px;">${this.data.settings.shopName}</h2>
+                            <p style="color: var(--gray); margin-bottom: 5px;">Invoice #${sale.id}</p>
+                            <p style="color: var(--gray); margin-bottom: 5px;">Date: ${sale.date} ${sale.time}</p>
+                            <p style="color: var(--gray); margin-bottom: 5px;">Payment: ${sale.paymentMethod === 'qr' ? 'QR Code' : 'Cash'}</p>
+                            ${this.data.settings.contactInfo ? `<p style="color: var(--gray);">${this.data.settings.contactInfo}</p>` : ''}
+                        </div>
+                        <div class="invoice-items">
+                            <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid var(--primary);">
+                                        <th style="text-align: left; padding: 12px 8px;">Item</th>
+                                        <th style="text-align: center; padding: 12px 8px;">Qty</th>
+                                        <th style="text-align: right; padding: 12px 8px;">Price (LKR)</th>
+                                        <th style="text-align: right; padding: 12px 8px;">Total (LKR)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${sale.items.map(item => `
+                                        <tr style="border-bottom: 1px solid var(--gray-light);">
+                                            <td style="padding: 12px 8px;">${item.name}</td>
+                                            <td style="text-align: center; padding: 12px 8px;">${item.quantity}</td>
+                                            <td style="text-align: right; padding: 12px 8px;">Rs. ${item.price.toFixed(2)}</td>
+                                            <td style="text-align: right; padding: 12px 8px;">Rs. ${(item.price * item.quantity).toFixed(2)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="border-top: 2px solid var(--primary); padding-top: 20px; margin-top: 20px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1.1rem;">
+                                <span>Subtotal:</span>
+                                <span>Rs. ${sale.subtotal.toFixed(2)}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1.1rem;">
+                                <span>Tax (${this.data.settings.taxRate}%):</span>
+                                <span>Rs. ${sale.tax.toFixed(2)}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.3rem; color: var(--primary);">
+                                <span>Total:</span>
+                                <span>Rs. ${sale.total.toFixed(2)}</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 30px; text-align: center; color: var(--gray); padding-top: 20px; border-top: 1px solid var(--gray-light);">
+                            <p>Thank you for your business!</p>
+                        </div>
+                    </div>
+                `;
+                
+                modal.style.display = 'flex';
+            }
+            
+            sendInvoiceViaWhatsApp() {
+                if (!this.data.settings.whatsappNumber) {
+                    alert('Please configure WhatsApp number in Settings first.');
+                    return;
+                }
+                
+                const invoiceContent = document.getElementById('invoice-content').innerText;
+                const phone = this.data.settings.whatsappNumber.replace('+', '').replace(/\s/g, '');
+                const message = encodeURIComponent(
+                    `🧾 *Invoice from ${this.data.settings.shopName}*\n\n` +
+                    `${invoiceContent}\n\n` +
+                    `Thank you for your business!`
+                );
+                
+                const whatsappUrl = `https://wa.me/${phone}?text=${message}`;
+                window.open(whatsappUrl, '_blank');
+            }
+            
+            // ==================== REPORTS ====================
+            renderSalesTable() {
+                const tbody = document.getElementById('sales-table-body');
+                tbody.innerHTML = '';
+                
+                const selectedDate = document.getElementById('report-date').value;
+                const filteredSales = selectedDate 
+                    ? this.data.sales.filter(sale => sale.date === selectedDate)
+                    : this.data.sales;
+                
+                if (filteredSales.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px;">No sales found for selected date</td></tr>';
+                    return;
+                }
+                
+                filteredSales.forEach(sale => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${sale.id}</td>
+                        <td>${sale.date}<br><small>${sale.time}</small></td>
+                        <td>${sale.items.length} items</td>
+                        <td>Rs. ${sale.total.toFixed(2)}</td>
+                        <td>${sale.paymentMethod === 'qr' ? 'QR' : 'Cash'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            
+            updateReportSummary() {
+                const selectedDate = document.getElementById('report-date').value;
+                const filteredSales = selectedDate 
+                    ? this.data.sales.filter(sale => sale.date === selectedDate)
+                    : this.data.sales;
+                
+                const totalSales = filteredSales.reduce((sum, sale) => sum + sale.total, 0);
+                const totalTransactions = filteredSales.length;
+                const averageSale = totalTransactions > 0 ? totalSales / totalTransactions : 0;
+                
+                document.getElementById('total-sales').textContent = `Rs. ${totalSales.toFixed(2)}`;
+                document.getElementById('total-transactions').textContent = totalTransactions;
+                document.getElementById('average-sale').textContent = `Rs. ${averageSale.toFixed(2)}`;
+            }
+            
+            generateReport() {
+                this.renderSalesTable();
+                this.updateReportSummary();
+            }
+            
+            exportToCSV() {
+                const selectedDate = document.getElementById('report-date').value;
+                const filteredSales = selectedDate 
+                    ? this.data.sales.filter(sale => sale.date === selectedDate)
+                    : this.data.sales;
+                
+                if (filteredSales.length === 0) {
+                    alert('No data to export');
+                    return;
+                }
+                
+                let csv = 'Sale ID,Date,Time,Items,Payment Method,Subtotal,Tax,Total\n';
+                
+                filteredSales.forEach(sale => {
+                    const items = sale.items.map(item => `${item.name} (${item.quantity})`).join('; ');
+                    csv += `${sale.id},${sale.date},${sale.time},"${items}",${sale.paymentMethod || 'cash'},${sale.subtotal.toFixed(2)},${sale.tax.toFixed(2)},${sale.total.toFixed(2)}\n`;
+                });
+                
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `sales-report-${selectedDate || 'all'}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+            
+            // ==================== UTILITIES ====================
+            resetData() {
+                if (confirm('WARNING: This will delete ALL sales data. Products and settings will remain. Continue?')) {
+                    this.data.sales = [];
+                    this.currentSaleId = 1;
+                    this.cart = [];
+                    this.isDayClosed = false;
+                    this.closedDate = null;
+                    
+                    this.saveSales();
+                    localStorage.removeItem('closedDays');
+                    
+                    this.renderCart();
+                    this.renderSalesTable();
+                    this.updateReportSummary();
+                    this.updateDayStatus();
+                    this.updateTodayTotal();
+                    
+                    alert('All sales data has been reset!');
+                }
+            }
+            
+            closeModals() {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        }
+
+        // Initialize the POS system
+        let pos;
+        document.addEventListener('DOMContentLoaded', () => {
+            pos = new ViyanaPOS();
+            
+            // Check for subscription alert every day
+            setInterval(() => {
+                pos.checkSubscriptionAlert();
+            }, 60 * 60 * 1000); // Check every hour
+        });
+    </script>
+</body>
+</html>
